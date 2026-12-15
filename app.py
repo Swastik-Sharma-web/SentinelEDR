@@ -3,7 +3,7 @@ app.py
 ======
 Hugging Face Spaces entry point (ZeroGPU / Gradio SDK).
 Launches Gradio with @spaces.GPU so ZeroGPU passes startup checks,
-and prepends SentinelEDR's FastAPI + React SPA routes onto demo.app.
+and prepends SentinelEDR's FastAPI + React SPA routes onto the live Gradio app.
 """
 
 import os
@@ -48,10 +48,14 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "7860"))
     demo.launch(server_name="0.0.0.0", server_port=port, prevent_thread_lock=True)
 
-    # Prepend our FastAPI + WebSocket + React SPA routes ahead of Gradio's "/"
-    if hasattr(demo, "app") and demo.app is not None:
-        gradio_routes = list(demo.app.router.routes)
-        demo.app.router.routes[:] = list(fastapi_app.router.routes) + gradio_routes
+    # Gradio 5 stores the live FastAPI app on demo.server.config.app (Gradio 4: demo.app)
+    gradio_app = (
+        getattr(getattr(getattr(demo, "server", None), "config", None), "app", None)
+        or getattr(demo, "app", None)
+    )
+    if gradio_app is not None:
+        gradio_routes = list(gradio_app.router.routes)
+        gradio_app.router.routes[:] = list(fastapi_app.router.routes) + gradio_routes
 
     # Start autonomous cloud telemetry stream
     threading.Thread(target=_start_cloud_stream, daemon=True).start()
