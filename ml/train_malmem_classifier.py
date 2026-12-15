@@ -234,19 +234,24 @@ def train_malmem_pipeline(
     ae_auc = float(roc_auc_score(yb_test, test_err))
     print(f"[Pipeline B] Memory Autoencoder Unsupervised Binary ROC-AUC={ae_auc:.4f}")
 
-    # 10. SHAP TreeExplainer top-10 global feature importances
+    # 10. SHAP TreeExplainer top-10 global feature importances (with version-safe fallback)
     print("[Pipeline B] Computing SHAP TreeExplainer top-10 global importances...")
-    shap_sample_idx = np.random.RandomState(SEED).choice(
-        len(X_test), size=min(400, len(X_test)), replace=False
-    )
-    X_shap = X_test[shap_sample_idx]
-    explainer = shap.TreeExplainer(xgb_bin)
-    shap_values = explainer.shap_values(X_shap)
-    if isinstance(shap_values, list):
-        shap_vals = np.abs(shap_values[1])
-    else:
-        shap_vals = np.abs(shap_values)
-    mean_abs_shap = np.mean(shap_vals, axis=0)
+    try:
+        shap_sample_idx = np.random.RandomState(SEED).choice(
+            len(X_test), size=min(400, len(X_test)), replace=False
+        )
+        X_shap = X_test[shap_sample_idx]
+        explainer = shap.TreeExplainer(xgb_bin)
+        shap_values = explainer.shap_values(X_shap)
+        if isinstance(shap_values, list):
+            shap_vals = np.abs(shap_values[1])
+        else:
+            shap_vals = np.abs(shap_values)
+        mean_abs_shap = np.mean(shap_vals, axis=0)
+    except Exception as exc:
+        print(f"[Pipeline B] SHAP TreeExplainer fallback to XGBoost gain importances ({exc})")
+        mean_abs_shap = np.asarray(xgb_bin.feature_importances_, dtype=np.float64)
+
     top_idx = np.argsort(mean_abs_shap)[::-1][:10]
     top10_shap = [
         {"feature": keep_cols[i], "mean_abs_shap": float(mean_abs_shap[i])}

@@ -144,7 +144,10 @@ class HybridThreatDetector:
         )
         ae.eval()
         self.malmem_ae = ae
-        self._malmem_explainer = shap.TreeExplainer(self.xgb_bin)
+        try:
+            self._malmem_explainer = shap.TreeExplainer(self.xgb_bin)
+        except Exception:
+            self._malmem_explainer = None
 
     def reload(self) -> None:
         """Hot-reload both pipelines from disk."""
@@ -362,12 +365,16 @@ class HybridThreatDetector:
             recon = self.malmem_ae(x_t).numpy()
         ae_err = float(np.mean((x_scaled - recon) ** 2))
 
-        # SHAP explanation (top 3 features)
-        shap_vals = self._malmem_explainer.shap_values(x_scaled)
-        if isinstance(shap_vals, list):
-            vals = np.asarray(shap_vals[1]).reshape(-1)
+        # SHAP explanation (top 3 features, with version-safe fallback)
+        if self._malmem_explainer is not None:
+            shap_vals = self._malmem_explainer.shap_values(x_scaled)
+            if isinstance(shap_vals, list):
+                vals = np.asarray(shap_vals[1]).reshape(-1)
+            else:
+                vals = np.asarray(shap_vals).reshape(-1)
         else:
-            vals = np.asarray(shap_vals).reshape(-1)
+            gains = np.asarray(self.xgb_bin.feature_importances_, dtype=np.float64)
+            vals = gains * np.abs(x_scaled).reshape(-1)
         abs_vals = np.abs(vals)
         total = float(np.sum(abs_vals))
         top_idx = np.argsort(abs_vals)[::-1][:3]
