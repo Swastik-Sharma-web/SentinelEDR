@@ -139,9 +139,11 @@ def _ensure_models_ready() -> None:
 
 def _seed_if_empty(p: SentinelPipeline) -> None:
     if p.db.get_kpis()["total_events"] == 0:
-        seed_events = correlated_attack_chain() + list(
-            event_stream(n=25, attack_ratio=0.35, seed=42)
-        )
+        # Seed only 3 clean starter events so the portal isn't empty on first load
+        seed_events = [
+            next(event_stream(n=1, attack_ratio=0.0, seed=42)),
+            *correlated_attack_chain()[1:3],
+        ]
         for ev in seed_events:
             out = p.process_event(ev)
             _cache_detection(ev.process_guid, out.get("detection", {}))

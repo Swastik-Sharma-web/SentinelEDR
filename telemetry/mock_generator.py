@@ -140,6 +140,18 @@ _BENIGN_TEMPLATES: List[dict] = [
         "parent_image": r"C:\Windows\System32\services.exe",
         "user": "NT AUTHORITY\\SYSTEM",
     },
+    {
+        "image": r"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe",
+        "command_line": r'"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe" /ua /installsource scheduler',
+        "parent_image": r"C:\Windows\System32\services.exe",
+        "user": "NT AUTHORITY\\SYSTEM",
+    },
+    {
+        "image": r"C:\Program Files (x86)\Microsoft\EdgeUpdate\Install\{A1B2C3D4}\setup.exe",
+        "command_line": r'"C:\Program Files (x86)\Microsoft\EdgeUpdate\Install\{A1B2C3D4}\setup.exe" --msedge --system-level --verbose-logging',
+        "parent_image": r"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe",
+        "user": "NT AUTHORITY\\SYSTEM",
+    },
 ]
 
 _BENIGN_NETWORK_TEMPLATES: List[dict] = [

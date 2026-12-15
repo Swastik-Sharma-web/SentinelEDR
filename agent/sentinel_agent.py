@@ -100,6 +100,22 @@ def _basename(path: str) -> str:
     return path.replace("\\", "/").split("/")[-1].strip().lower()
 
 
+def _is_safe_process(exe_path: str) -> bool:
+    base = _basename(exe_path)
+    if base in SAFE_BASENAMES:
+        return True
+    if base.startswith(("microsoftedge", "edgeupdate", "googleupdate")):
+        return True
+    low = (exe_path or "").lower()
+    if base == "setup.exe" and (
+        "\\program files" in low
+        or "\\windows\\" in low
+        or "\\edgeupdate\\" in low
+    ):
+        return True
+    return False
+
+
 def _utc_iso(epoch: float | None = None) -> str:
     if epoch:
         return datetime.fromtimestamp(epoch, tz=timezone.utc).isoformat()
@@ -165,7 +181,7 @@ def run_agent(server_url: str, session_id: str, poll_interval: float = 0.4) -> N
                 exe = proc.info.get("exe") or name
                 pid_image_cache[pid] = exe
 
-                if _basename(exe) in SAFE_BASENAMES:
+                if _is_safe_process(exe):
                     continue
 
                 cmdline_list = proc.info.get("cmdline") or []

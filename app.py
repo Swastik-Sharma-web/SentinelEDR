@@ -12,7 +12,7 @@ import time
 
 # Force pure CPU execution before torch is imported
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
-os.environ.setdefault("SENTINELEDR_AUTO_STREAM", "1")
+os.environ.setdefault("SENTINELEDR_AUTO_STREAM", "0")
 os.environ.setdefault("SENTINELEDR_DRY_RUN", "1")
 
 import torch  # noqa: E402
