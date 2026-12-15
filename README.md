@@ -3,7 +3,8 @@ title: SentinelEDR
 emoji: 🛡️
 colorFrom: purple
 colorTo: indigo
-sdk: docker
+sdk: gradio
+app_file: app.py
 app_port: 7860
 pinned: false
 ---
