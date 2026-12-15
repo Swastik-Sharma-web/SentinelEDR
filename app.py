@@ -46,7 +46,15 @@ if __name__ == "__main__":
     get_pipeline()
 
     port = int(os.environ.get("PORT", "7860"))
-    demo.launch(server_name="0.0.0.0", server_port=port, prevent_thread_lock=True)
+    try:
+        demo.launch(
+            server_name="0.0.0.0",
+            server_port=port,
+            ssr_mode=False,
+            prevent_thread_lock=True,
+        )
+    except TypeError:
+        demo.launch(server_name="0.0.0.0", server_port=port, prevent_thread_lock=True)
 
     # Gradio 5 stores the live FastAPI app on demo.server.config.app (Gradio 4: demo.app)
     gradio_app = (
