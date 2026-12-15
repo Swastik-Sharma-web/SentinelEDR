@@ -65,8 +65,9 @@ if __name__ == "__main__":
         gradio_routes = list(gradio_app.router.routes)
         gradio_app.router.routes[:] = list(fastapi_app.router.routes) + gradio_routes
 
-    # Start autonomous cloud telemetry stream
-    threading.Thread(target=_start_cloud_stream, daemon=True).start()
+    # Start autonomous cloud telemetry stream only when explicitly enabled
+    if os.environ.get("SENTINELEDR_AUTO_STREAM", "0") == "1":
+        threading.Thread(target=_start_cloud_stream, daemon=True).start()
 
     while True:
         time.sleep(60)
