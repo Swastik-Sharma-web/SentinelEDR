@@ -97,18 +97,76 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
+    let lastEventCount = -1;
+    let lastTopAlertKey = "";
+
+    const applySnapshot = (data: {
+      kpis?: Kpis;
+      alerts?: AlertRow[];
+      events?: EventRow[];
+      chains?: AttackChain[];
+    }) => {
+      const nextEvents = data.kpis?.total_events ?? -1;
+      const topAlert = data.alerts?.[0];
+      const nextTopKey = topAlert ? `${topAlert.id}:${topAlert.action_taken || ""}` : "";
+      if (nextEvents === lastEventCount && nextTopKey === lastTopAlertKey) {
+        return; // No change -> skip re-render to prevent flicker
+      }
+      const alertsChanged = nextTopKey !== lastTopAlertKey;
+      lastEventCount = nextEvents;
+      lastTopAlertKey = nextTopKey;
+
+      if (data.kpis) setKpis(data.kpis);
+      if (data.alerts) setAlerts(data.alerts);
+      if (data.events) setEvents(data.events);
+      if (data.chains) setChains(data.chains);
+      if (alertsChanged) {
+        refreshMitre();
+      }
+    };
+
+    // Hydrate immediately via REST so previous detections appear instantly
+    Promise.all([
+      apiFetch("/api/v1/kpis").then((r) => (r.ok ? r.json() : null)),
+      apiFetch("/api/v1/alerts?limit=30").then((r) => (r.ok ? r.json() : null)),
+      apiFetch("/api/v1/events?limit=60").then((r) => (r.ok ? r.json() : null)),
+      apiFetch("/api/v1/attack-chains?limit=15").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([k, a, e, c]) => {
+        applySnapshot({
+          kpis: k || undefined,
+          alerts: a?.alerts,
+          events: e?.events,
+          chains: c?.chains,
+        });
+      })
+      .catch(() => {});
+
     refreshMitre();
 
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     const wsUrl = `${proto}://${window.location.host}/ws/alerts?session_id=${encodeURIComponent(getSessionId())}`;
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
+    let heartbeatTimer: number | null = null;
 
     const connect = () => {
       ws = new WebSocket(wsUrl);
-      ws.onopen = () => setWsConnected(true);
+      ws.onopen = () => {
+        setWsConnected(true);
+        if (heartbeatTimer) window.clearInterval(heartbeatTimer);
+        heartbeatTimer = window.setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send("ping");
+          }
+        }, 20000);
+      };
       ws.onclose = () => {
         setWsConnected(false);
+        if (heartbeatTimer) {
+          window.clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
+        }
         reconnectTimer = window.setTimeout(connect, 2500);
       };
       ws.onerror = () => setWsConnected(false);
@@ -116,11 +174,7 @@ export const App: React.FC = () => {
         try {
           const msg = JSON.parse(evt.data);
           if (msg.type === "init" || msg.type === "new_alert") {
-            if (msg.kpis) setKpis(msg.kpis);
-            if (msg.alerts) setAlerts(msg.alerts);
-            if (msg.events) setEvents(msg.events);
-            if (msg.chains) setChains(msg.chains);
-            refreshMitre();
+            applySnapshot(msg);
           } else if (msg.type === "memory_verdict" && msg.result) {
             setLastMemoryResult(msg.result);
           }
@@ -133,6 +187,7 @@ export const App: React.FC = () => {
     connect();
     return () => {
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      if (heartbeatTimer) window.clearInterval(heartbeatTimer);
       ws?.close();
     };
   }, []);
