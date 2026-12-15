@@ -31,3 +31,8 @@ Thumbs.db
 
 # Frontend node_modules (keep frontend/dist/ tracked so Python-only hosts serve the UI)
 frontend/node_modules/
+
+# Agent build intermediates & binary (binary hosted on GitHub agent-binary branch)
+agent/build/
+agent/dist/
+agent/*.spec

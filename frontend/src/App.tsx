@@ -8,6 +8,9 @@ import {
   Radio,
   ChevronRight,
   ShieldCheck,
+  Download,
+  Copy,
+  Check,
 } from "lucide-react";
 import {
   AreaChart,
@@ -50,6 +53,8 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<ViewId>("overview");
   const [wsConnected, setWsConnected] = useState(false);
   const [dryRunMode, setDryRunMode] = useState(true);
+  const [copiedSid, setCopiedSid] = useState(false);
+  const sessionId = useMemo(() => getSessionId(), []);
 
   const [kpis, setKpis] = useState<Kpis>({
     total_events: 0,
@@ -238,6 +243,32 @@ export const App: React.FC = () => {
             <span className={dryRunMode ? "text-[#A78BFA] font-medium" : "text-emerald-400 font-medium"}>
               {dryRunMode ? "Safe Dry-Run" : "Auto-Terminate"}
             </span>
+          </div>
+
+          <div className="bg-[#09090E] border border-[#242136] rounded-lg p-2.5 space-y-2">
+            <div className="flex items-center justify-between text-zinc-400">
+              <span>Your Session ID</span>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(sessionId);
+                  setCopiedSid(true);
+                  setTimeout(() => setCopiedSid(false), 1800);
+                }}
+                className="inline-flex items-center gap-1 text-[#A78BFA] hover:text-white cursor-pointer"
+              >
+                {copiedSid ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedSid ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <div className="font-mono text-[10px] text-zinc-300 truncate">{sessionId}</div>
+            <a
+              href="/api/v1/download-agent"
+              download="SentinelAgent.exe"
+              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download Windows Agent (.exe)
+            </a>
           </div>
         </div>
       </aside>

@@ -234,3 +234,37 @@ def test_per_user_session_isolation() -> None:
     al_b = client.get("/api/v1/active-learning/status", headers=h_b).json()
     assert al_a["total_feedback"] >= 1
     assert al_b["total_feedback"] == 0
+
+
+def test_remote_agent_ingest_ack_and_download() -> None:
+    client = TestClient(app)
+    headers = {"X-Session-Id": "test-agent-session-99"}
+
+    r_ing = client.post(
+        "/api/v1/ingest",
+        headers=headers,
+        json={
+            "event_id": 1,
+            "process_id": 44444,
+            "process_guid": "{AGENT-44444-1}",
+            "image": r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
+            "command_line": "powershell.exe -NoP -W Hidden -EncodedCommand UwB0AGEAcgB0AC0AUwBsAGUAZQBwACAAMwAwAA==",
+            "parent_image": r"C:\Windows\System32\cmd.exe",
+        },
+    )
+    assert r_ing.status_code == 200
+    data = r_ing.json()
+    assert data["threat_score"] >= 80.0
+    assert data["terminate"] is True
+
+    r_ack = client.post(
+        "/api/v1/agent-ack",
+        headers=headers,
+        json={"process_guid": "{AGENT-44444-1}", "action_taken": "CONTAINED"},
+    )
+    assert r_ack.status_code == 200
+    assert r_ack.json()["action_taken"] == "CONTAINED"
+
+    r_dl = client.get("/api/v1/download-agent")
+    assert r_dl.status_code == 200
+    assert len(r_dl.content) > 1000000

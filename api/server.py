@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 from fastapi import FastAPI, Header, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -39,6 +39,7 @@ from main import SentinelPipeline
 from ml.active_learner import ActiveLearner
 from telemetry.mock_generator import correlated_attack_chain, event_stream
 from telemetry.psutil_watcher import stream_psutil_events
+from telemetry.schema import TelemetryEvent, label_event
 
 _MAX_CACHED_SESSIONS = 40
 
@@ -346,6 +347,27 @@ class FeedbackRequest(BaseModel):
     features: Optional[Dict[str, float]] = None
 
 
+class IngestEventRequest(BaseModel):
+    timestamp: Optional[str] = None
+    event_id: int = 1
+    event_type: Optional[str] = None
+    process_id: int = 0
+    process_guid: str = ""
+    image: str = ""
+    command_line: str = ""
+    parent_process_id: Optional[int] = None
+    parent_image: Optional[str] = None
+    user: str = ""
+    dest_ip: Optional[str] = None
+    dest_port: Optional[int] = None
+    protocol: Optional[str] = None
+
+
+class AgentAckRequest(BaseModel):
+    process_guid: str
+    action_taken: str
+
+
 @app.websocket("/ws/alerts")
 async def websocket_alerts(
     websocket: WebSocket,
@@ -565,6 +587,114 @@ def retrain_active_learning(x_session_id: Optional[str] = Header(default=None)) 
     p = get_pipeline(x_session_id)
     al = get_active_learner(x_session_id)
     return al.retrain(p.detector)
+
+
+# ---------------------------------------------------------------------------
+# Remote Windows Endpoint Agent Endpoints
+# ---------------------------------------------------------------------------
+
+@app.post("/api/v1/ingest")
+async def ingest_remote_event(
+    payload: IngestEventRequest,
+    x_session_id: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    sid = _clean_session_id(x_session_id)
+    p = get_pipeline(sid)
+    ev = TelemetryEvent(
+        timestamp=payload.timestamp or "",
+        event_id=payload.event_id,
+        event_type=payload.event_type or label_event(payload.event_id),
+        process_id=payload.process_id,
+        process_guid=payload.process_guid,
+        image=payload.image,
+        command_line=payload.command_line,
+        parent_process_id=payload.parent_process_id,
+        parent_image=payload.parent_image,
+        user=payload.user,
+        dest_ip=payload.dest_ip,
+        dest_port=payload.dest_port,
+        protocol=payload.protocol,
+        is_simulated=False,
+    )
+    if not ev.timestamp:
+        from datetime import datetime, timezone
+        ev.timestamp = datetime.now(timezone.utc).isoformat()
+
+    out = p.process_event(ev)
+    det = out.get("detection", {})
+    _cache_detection(ev.process_guid, det)
+    score = float(det.get("threat_score", 0.0))
+    should_terminate = score >= 80.0 and not p.responder.is_allowlisted(ev.image)
+
+    await manager.broadcast(
+        {
+            "type": "new_alert",
+            "scenario": "remote_agent",
+            "kpis": p.db.get_kpis(),
+            "alerts": _enrich_alerts(p, p.db.get_recent_alerts(limit=30)),
+            "events": p.db.get_recent_events(limit=60),
+            "chains": p.db.get_attack_chains(limit=15),
+        },
+        session_id=sid,
+    )
+    return {
+        "threat_score": score,
+        "is_anomaly": bool(det.get("is_anomaly", False)),
+        "terminate": should_terminate,
+        "process_id": ev.process_id,
+    }
+
+
+@app.post("/api/v1/agent-ack")
+async def agent_ack(
+    payload: AgentAckRequest,
+    x_session_id: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    sid = _clean_session_id(x_session_id)
+    p = get_pipeline(sid)
+    with p.db._lock, p.db._connect() as conn:
+        conn.execute(
+            "UPDATE alerts SET action_taken=? WHERE process_guid=?",
+            (payload.action_taken, payload.process_guid),
+        )
+        conn.execute(
+            "UPDATE events SET action_taken=? WHERE process_guid=?",
+            (payload.action_taken, payload.process_guid),
+        )
+        conn.execute(
+            "UPDATE forensic_snapshots SET action_taken=? WHERE process_guid=?",
+            (payload.action_taken, payload.process_guid),
+        )
+
+    await manager.broadcast(
+        {
+            "type": "new_alert",
+            "scenario": "agent_ack",
+            "kpis": p.db.get_kpis(),
+            "alerts": _enrich_alerts(p, p.db.get_recent_alerts(limit=30)),
+            "events": p.db.get_recent_events(limit=60),
+            "chains": p.db.get_attack_chains(limit=15),
+        },
+        session_id=sid,
+    )
+    return {"status": "updated", "action_taken": payload.action_taken}
+
+
+_GITHUB_AGENT_URL = (
+    "https://github.com/Swastik-Sharma-web/SentinelEDR/raw/agent-binary/agent/dist/SentinelAgent.exe"
+)
+
+
+@app.get("/api/v1/download-agent")
+def download_agent():
+    exe_path = _PROJECT_ROOT / "agent" / "dist" / "SentinelAgent.exe"
+    if exe_path.exists():
+        return FileResponse(
+            path=str(exe_path),
+            media_type="application/octet-stream",
+            filename="SentinelAgent.exe",
+        )
+    return RedirectResponse(url=_GITHUB_AGENT_URL)
 
 
 # ---------------------------------------------------------------------------
