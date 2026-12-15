@@ -15,8 +15,17 @@ os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ.setdefault("SENTINELEDR_AUTO_STREAM", "1")
 os.environ.setdefault("SENTINELEDR_DRY_RUN", "1")
 
-import gradio as gr  # type: ignore
-import spaces  # type: ignore
+import torch  # noqa: E402
+
+# Prevent PyTorch 2.6+ optimizer.step() from probing ZeroGPU's CUDA stub
+torch.cuda.is_available = lambda: False  # type: ignore[assignment]
+if hasattr(torch, "accelerator"):
+    torch.accelerator.is_available = lambda: False  # type: ignore[attr-defined]
+if hasattr(torch.optim.Optimizer, "_accelerator_graph_capture_health_check"):
+    torch.optim.Optimizer._accelerator_graph_capture_health_check = lambda self: None  # type: ignore[attr-defined]
+
+import gradio as gr  # type: ignore  # noqa: E402
+import spaces  # type: ignore  # noqa: E402
 from api.server import app as fastapi_app, _start_cloud_stream, get_pipeline  # noqa: E402
 
 
