@@ -53,6 +53,7 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<ViewId>("overview");
   const [wsConnected, setWsConnected] = useState(false);
   const [dryRunMode, setDryRunMode] = useState(true);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [copiedSid, setCopiedSid] = useState(false);
   const sessionId = useMemo(() => getSessionId(), []);
 
@@ -125,6 +126,9 @@ export const App: React.FC = () => {
       }
     };
 
+    // Max 3s loading screen cap so UI never hangs
+    const loadCapTimer = window.setTimeout(() => setIsInitialLoading(false), 3000);
+
     // Hydrate immediately via REST so previous detections appear instantly
     Promise.all([
       apiFetch("/api/v1/kpis").then((r) => (r.ok ? r.json() : null)),
@@ -140,7 +144,11 @@ export const App: React.FC = () => {
           chains: c?.chains,
         });
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        window.clearTimeout(loadCapTimer);
+        setIsInitialLoading(false);
+      });
 
     refreshMitre();
 
@@ -331,6 +339,14 @@ export const App: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 min-w-0 p-6 overflow-y-auto space-y-5">
         {/* Clean Page Header */}
+        {isInitialLoading ? (
+          <div className="bg-[#12111A] border border-[#242136] rounded-xl p-10 flex flex-col items-center justify-center gap-3">
+            <div className="w-7 h-7 rounded-full border-2 border-[#7C3AED] border-t-transparent animate-spin" />
+            <div className="text-sm font-semibold text-white">Fetching session data...</div>
+            <div className="text-xs text-zinc-400">Syncing previous detections and endpoint status</div>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-semibold text-white tracking-tight">
