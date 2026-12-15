@@ -5,12 +5,14 @@ Hugging Face Spaces entry point (Free Gradio SDK -> FastAPI + React SPA).
 """
 
 import os
-import uvicorn
 
+# Force pure CPU execution before torch is imported (prevents ZeroGPU CUDA init crash)
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ.setdefault("SENTINELEDR_AUTO_STREAM", "1")
 os.environ.setdefault("SENTINELEDR_DRY_RUN", "1")
 
-# Satisfy Hugging Face ZeroGPU startup check if running on ZeroGPU hardware
+import uvicorn  # noqa: E402
+
 try:
     import spaces  # type: ignore
 
