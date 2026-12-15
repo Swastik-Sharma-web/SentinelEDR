@@ -1,0 +1,107 @@
+{
+  "dataset": {
+    "file": "Obfuscated-MalMem2022.csv",
+    "raw_rows": 58596,
+    "deduplicated_rows": 58062,
+    "train_rows": 46449,
+    "test_rows": 11613,
+    "num_features": 52
+  },
+  "binary_xgboost": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        5847,
+        0
+      ],
+      [
+        0,
+        5766
+      ]
+    ]
+  },
+  "multiclass_xgboost": {
+    "accuracy": 0.8817704296908637,
+    "macro_f1": 0.8208723455111346,
+    "weighted_f1": 0.8816056918977656,
+    "per_family_f1": {
+      "Benign": 1.0,
+      "Ransomware": 0.7370390165686799,
+      "Spyware": 0.7980938048658139,
+      "Trojan": 0.7483565606100447
+    },
+    "confusion_matrix": [
+      [
+        5847,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1379,
+        249,
+        278
+      ],
+      [
+        0,
+        167,
+        1591,
+        205
+      ],
+      [
+        0,
+        290,
+        184,
+        1423
+      ]
+    ]
+  },
+  "memory_autoencoder_roc_auc": 0.9990238419268168,
+  "top10_shap_features": [
+    {
+      "feature": "svcscan.nservices",
+      "mean_abs_shap": 4.633954048156738
+    },
+    {
+      "feature": "handles.avg_handles_per_proc",
+      "mean_abs_shap": 1.9304251670837402
+    },
+    {
+      "feature": "svcscan.process_services",
+      "mean_abs_shap": 1.2336268424987793
+    },
+    {
+      "feature": "handles.nevent",
+      "mean_abs_shap": 1.060930609703064
+    },
+    {
+      "feature": "pslist.avg_threads",
+      "mean_abs_shap": 0.8139539957046509
+    },
+    {
+      "feature": "malfind.commitCharge",
+      "mean_abs_shap": 0.4108617305755615
+    },
+    {
+      "feature": "malfind.uniqueInjections",
+      "mean_abs_shap": 0.3832072913646698
+    },
+    {
+      "feature": "handles.nthread",
+      "mean_abs_shap": 0.36735257506370544
+    },
+    {
+      "feature": "ldrmodules.not_in_load",
+      "mean_abs_shap": 0.35279399156570435
+    },
+    {
+      "feature": "handles.nsemaphore",
+      "mean_abs_shap": 0.21954938769340515
+    }
+  ]
+}

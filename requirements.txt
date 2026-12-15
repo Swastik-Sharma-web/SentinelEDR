@@ -1,0 +1,36 @@
+# ============================================================
+#  SentinelEDR — Python Dependencies (Phases 1–4)
+# ============================================================
+
+# --- Windows OS Integration (Windows only; skipped on Linux/Docker) ---
+pywin32>=306; sys_platform == "win32"
+
+# --- Data Manipulation ---
+pandas>=2.2.0
+numpy>=1.26.0
+scipy>=1.13.0
+
+# --- Machine Learning (Phase 3) ---
+scikit-learn>=1.4.0
+joblib>=1.3.0
+xgboost>=2.0.0
+torch>=2.2.0
+shap>=0.45.0
+
+# --- Phase 2: Sigma & Graph Correlation ---
+pyyaml>=6.0.1
+networkx>=3.3
+
+# --- Process Management (Phase 4) ---
+psutil>=5.9.0
+
+# --- API & SOC Dashboard (Phase 4) ---
+fastapi>=0.111.0
+uvicorn>=0.30.0
+websockets>=12.0
+httpx>=0.27.0
+streamlit>=1.35.0
+plotly>=5.22.0
+
+# --- Testing ---
+pytest>=8.0.0

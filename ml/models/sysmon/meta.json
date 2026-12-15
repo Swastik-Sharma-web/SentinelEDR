@@ -1,0 +1,39 @@
+{
+  "feature_names": [
+    "parent_child_suspicion_score",
+    "cmdline_shannon_entropy",
+    "cmdline_length",
+    "suspicious_flag_bitmap",
+    "outbound_conn_count",
+    "uncommon_port_flag",
+    "uncommon_network_binary_flag",
+    "remote_thread_injection_flag",
+    "file_create_burst_rate",
+    "dns_query_shannon_entropy"
+  ],
+  "n_baseline": 1027,
+  "seed": 42,
+  "if_stats": {
+    "min": -0.08400422126656171,
+    "p01": 0.0,
+    "p05": 0.09050754979838516,
+    "p50": 0.1527937610904902,
+    "p95": 0.17943838934153844,
+    "max": 0.18345628313235174
+  },
+  "ae_stats": {
+    "mean": 0.410891324101154,
+    "std": 1.2520613355958925,
+    "p50": 0.34717788213786155,
+    "p95": 0.8722898752318524,
+    "p99": 0.9703571962829164,
+    "max": 16.790493606974636,
+    "final_train_mse": 0.4152631590173679
+  },
+  "fusion_weights": {
+    "sigma": 0.45,
+    "isolation_forest": 0.3,
+    "autoencoder": 0.25
+  },
+  "anomaly_threshold": 40.0
+}

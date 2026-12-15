@@ -1,0 +1,151 @@
+{
+  "pipeline_a": {
+    "classification": {
+      "accuracy": 0.9667,
+      "precision": 0.881,
+      "recall": 0.925,
+      "f1": 0.9024,
+      "fpr": 0.025,
+      "roc_auc": 0.9916,
+      "pr_auc": 0.9608,
+      "confusion_matrix": {
+        "tn": 195,
+        "fp": 5,
+        "fn": 3,
+        "tp": 37
+      }
+    },
+    "calibration": {
+      "brier_score": 0.0405,
+      "log_loss": 0.1734
+    },
+    "efficiency": {
+      "p50_latency_ms": 0.73,
+      "p95_latency_ms": 1.01,
+      "p99_latency_ms": 1.294,
+      "avg_latency_ms": 0.76,
+      "throughput_events_per_sec": 1315.5,
+      "ae_parameters": 181,
+      "isolation_forest_trees": 200,
+      "disk_footprint": {
+        "total_mb": 0.6251,
+        "files_mb": {
+          "autoencoder.pt": 0.0041,
+          "isolation_forest.joblib": 0.6193,
+          "meta.json": 0.0009,
+          "scaler.joblib": 0.0008
+        }
+      }
+    }
+  },
+  "pipeline_b": {
+    "binary_xgboost": {
+      "train_accuracy": 1.0,
+      "test_accuracy": 1.0,
+      "test_precision": 1.0,
+      "test_recall": 1.0,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0,
+      "test_pr_auc": 1.0,
+      "train_log_loss": 6.2e-05,
+      "test_log_loss": 9.7e-05,
+      "test_brier_score": 7e-06,
+      "confusion_matrix": [
+        [
+          5847,
+          0
+        ],
+        [
+          0,
+          5766
+        ]
+      ]
+    },
+    "multiclass_xgboost": {
+      "train_accuracy": 0.9941,
+      "test_accuracy": 0.8818,
+      "train_macro_f1": 0.9911,
+      "test_macro_f1": 0.8209,
+      "test_weighted_f1": 0.8816,
+      "train_log_loss": 0.0638,
+      "test_log_loss": 0.2809,
+      "per_family": {
+        "Benign": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5847
+        },
+        "Ransomware": {
+          "precision": 0.7511,
+          "recall": 0.7235,
+          "f1": 0.737,
+          "support": 1906
+        },
+        "Spyware": {
+          "precision": 0.7861,
+          "recall": 0.8105,
+          "f1": 0.7981,
+          "support": 1963
+        },
+        "Trojan": {
+          "precision": 0.7466,
+          "recall": 0.7501,
+          "f1": 0.7484,
+          "support": 1897
+        }
+      },
+      "confusion_matrix": [
+        [
+          5847,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1379,
+          249,
+          278
+        ],
+        [
+          0,
+          167,
+          1591,
+          205
+        ],
+        [
+          0,
+          290,
+          184,
+          1423
+        ]
+      ]
+    },
+    "memory_autoencoder": {
+      "benign_train_mse": 0.006979,
+      "benign_test_mse": 0.007223,
+      "test_roc_auc": 0.999,
+      "test_pr_auc": 0.9981,
+      "ae_parameters": 4764
+    },
+    "efficiency": {
+      "p50_latency_ms": 2.029,
+      "p95_latency_ms": 3.119,
+      "p99_latency_ms": 4.056,
+      "avg_latency_ms": 2.272,
+      "throughput_snapshots_per_sec": 440.1,
+      "disk_footprint": {
+        "total_mb": 21.8131,
+        "files_mb": {
+          "autoencoder.pt": 0.0228,
+          "label_encoder.joblib": 0.0005,
+          "meta.json": 0.0029,
+          "scaler.joblib": 0.0017,
+          "xgb_binary.joblib": 0.2895,
+          "xgb_multiclass.joblib": 21.4956
+        }
+      }
+    }
+  }
+}

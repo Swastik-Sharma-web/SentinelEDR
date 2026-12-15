@@ -1,0 +1,115 @@
+{
+  "feature_names": [
+    "pslist.nproc",
+    "pslist.nppid",
+    "pslist.avg_threads",
+    "pslist.avg_handlers",
+    "dlllist.ndlls",
+    "dlllist.avg_dlls_per_proc",
+    "handles.nhandles",
+    "handles.avg_handles_per_proc",
+    "handles.nfile",
+    "handles.nevent",
+    "handles.ndesktop",
+    "handles.nkey",
+    "handles.nthread",
+    "handles.ndirectory",
+    "handles.nsemaphore",
+    "handles.ntimer",
+    "handles.nsection",
+    "handles.nmutant",
+    "ldrmodules.not_in_load",
+    "ldrmodules.not_in_init",
+    "ldrmodules.not_in_mem",
+    "ldrmodules.not_in_load_avg",
+    "ldrmodules.not_in_init_avg",
+    "ldrmodules.not_in_mem_avg",
+    "malfind.ninjections",
+    "malfind.commitCharge",
+    "malfind.protection",
+    "malfind.uniqueInjections",
+    "psxview.not_in_pslist",
+    "psxview.not_in_eprocess_pool",
+    "psxview.not_in_ethread_pool",
+    "psxview.not_in_pspcid_list",
+    "psxview.not_in_csrss_handles",
+    "psxview.not_in_session",
+    "psxview.not_in_deskthrd",
+    "psxview.not_in_pslist_false_avg",
+    "psxview.not_in_eprocess_pool_false_avg",
+    "psxview.not_in_ethread_pool_false_avg",
+    "psxview.not_in_pspcid_list_false_avg",
+    "psxview.not_in_csrss_handles_false_avg",
+    "psxview.not_in_session_false_avg",
+    "psxview.not_in_deskthrd_false_avg",
+    "modules.nmodules",
+    "svcscan.nservices",
+    "svcscan.kernel_drivers",
+    "svcscan.fs_drivers",
+    "svcscan.process_services",
+    "svcscan.shared_process_services",
+    "svcscan.nactive",
+    "callbacks.ncallbacks",
+    "callbacks.nanonymous",
+    "callbacks.ngeneric"
+  ],
+  "dropped_zero_var_cols": [
+    "pslist.nprocs64bit",
+    "handles.nport",
+    "svcscan.interactive_process_services"
+  ],
+  "family_classes": [
+    "Benign",
+    "Ransomware",
+    "Spyware",
+    "Trojan"
+  ],
+  "ae_benign_stats": {
+    "mean": 0.006978783056750675,
+    "std": 0.015474530512954252,
+    "p95": 0.01922296130035904,
+    "p99": 0.04448123750905464
+  },
+  "top10_shap_features": [
+    {
+      "feature": "svcscan.nservices",
+      "mean_abs_shap": 4.633954048156738
+    },
+    {
+      "feature": "handles.avg_handles_per_proc",
+      "mean_abs_shap": 1.9304251670837402
+    },
+    {
+      "feature": "svcscan.process_services",
+      "mean_abs_shap": 1.2336268424987793
+    },
+    {
+      "feature": "handles.nevent",
+      "mean_abs_shap": 1.060930609703064
+    },
+    {
+      "feature": "pslist.avg_threads",
+      "mean_abs_shap": 0.8139539957046509
+    },
+    {
+      "feature": "malfind.commitCharge",
+      "mean_abs_shap": 0.4108617305755615
+    },
+    {
+      "feature": "malfind.uniqueInjections",
+      "mean_abs_shap": 0.3832072913646698
+    },
+    {
+      "feature": "handles.nthread",
+      "mean_abs_shap": 0.36735257506370544
+    },
+    {
+      "feature": "ldrmodules.not_in_load",
+      "mean_abs_shap": 0.35279399156570435
+    },
+    {
+      "feature": "handles.nsemaphore",
+      "mean_abs_shap": 0.21954938769340515
+    }
+  ]
+}

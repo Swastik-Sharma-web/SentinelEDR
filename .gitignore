@@ -1,0 +1,33 @@
+# Virtual environment & Python bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Raw datasets & archives (large files)
+dataset/*.csv
+dataset.zip
+
+# Runtime SQLite databases & WAL/SHM sidecars
+data/*.db*
+
+# Trained binary model weights (keep or auto-train on startup)
+ml/models/**/*.joblib
+ml/models/**/*.pt
+
+# Keep data/malmem_cloud_sample.csv & data/baseline_normal.csv tracked for cloud deploy!
+
+# Raw JSONL stream logs (keep benchmark_metrics.json & malmem_metrics.json tracked!)
+logs/*.jsonl
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Frontend dependencies & build artifacts
+frontend/node_modules/
+frontend/dist/

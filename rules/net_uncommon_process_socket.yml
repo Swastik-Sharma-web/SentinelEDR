@@ -1,0 +1,40 @@
+title: Non-Network Binary Opening External TCP Socket
+id: net_uncommon_process_socket
+status: stable
+description: >
+  Detects network connections initiated by binaries that have no legitimate
+  reason to communicate over the network (notepad.exe, calc.exe, mspaint.exe,
+  wordpad.exe, etc.). This pattern indicates process hollowing, DLL injection,
+  or a compromised process being used as a C2 beaconing implant. Connections
+  to non-standard ports (outside 80/443/53) dramatically raise the risk.
+references:
+  - https://attack.mitre.org/techniques/T1071/
+  - https://attack.mitre.org/techniques/T1055/
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/network_connection/net_connection_win_non_network_binary.yml
+author: SentinelEDR
+date: 2024-07-15
+modified: 2024-07-15
+tags:
+  - attack.t1071
+  - attack.t1071.001
+  - attack.command_and_control
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    EventID: 3
+    Image|endswith:
+      - '\notepad.exe'
+      - '\calc.exe'
+      - '\mspaint.exe'
+      - '\wordpad.exe'
+      - '\write.exe'
+      - '\charmap.exe'
+      - '\regedit.exe'
+      - '\snippingtool.exe'
+      - '\magnify.exe'
+  condition: selection
+falsepositives:
+  - None expected; flag every occurrence for investigation
+level: critical

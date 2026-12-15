@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: sentineledr
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SENTINELEDR_AUTO_STREAM
+        value: "1"
+      - key: SENTINELEDR_DRY_RUN
+        value: "1"

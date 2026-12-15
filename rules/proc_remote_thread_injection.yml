@@ -1,0 +1,43 @@
+title: Suspicious Cross-Process CreateRemoteThread Injection
+id: proc_remote_thread_injection
+status: stable
+description: >
+  Detects Event ID 8 (CreateRemoteThread) where a suspicious or non-system
+  source process injects a thread into a high-value target process such as
+  explorer.exe, lsass.exe, svchost.exe, or winlogon.exe. CreateRemoteThread
+  is the fundamental primitive behind the most dangerous process injection
+  techniques: Reflective DLL Injection, Process Hollowing, and Shellcode
+  injection. When performed by a non-Windows binary against a trusted process
+  it is essentially always malicious.
+references:
+  - https://attack.mitre.org/techniques/T1055/
+  - https://attack.mitre.org/techniques/T1055/003/
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/create_remote_thread/create_remote_thread_win_suspicious_source_image.yml
+author: SentinelEDR
+date: 2024-07-15
+modified: 2024-07-15
+tags:
+  - attack.t1055
+  - attack.t1055.003
+  - attack.defense_evasion
+  - attack.privilege_escalation
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  selection_target:
+    EventID: 8
+    TargetImage|endswith:
+      - '\explorer.exe'
+      - '\lsass.exe'
+      - '\svchost.exe'
+      - '\winlogon.exe'
+      - '\csrss.exe'
+      - '\wininit.exe'
+      - '\services.exe'
+      - '\spoolsv.exe'
+  condition: selection_target
+falsepositives:
+  - Legitimate security tools and debuggers (e.g. x64dbg) may use this API
+  - Some AV products inject monitoring threads into processes
+level: critical

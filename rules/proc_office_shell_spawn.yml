@@ -1,0 +1,52 @@
+title: Office Application Spawning Scripting Engine or Shell
+id: proc_office_shell_spawn
+status: stable
+description: >
+  Detects Microsoft Office applications (Word, Excel, Outlook, PowerPoint,
+  Publisher, Access) spawning command-line interpreters or scripting engines.
+  This is a hallmark of weaponised macro-based phishing documents (T1566.001)
+  and is one of the most reliable high-fidelity indicators of an active
+  document-based attack chain. Legitimate Office automation does not spawn
+  arbitrary shell processes.
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+  - https://attack.mitre.org/techniques/T1059/
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_office_spawn_shell.yml
+author: SentinelEDR
+date: 2024-07-15
+modified: 2024-07-15
+tags:
+  - attack.t1566.001
+  - attack.t1059
+  - attack.initial_access
+  - attack.execution
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    EventID: 1
+    ParentImage|endswith:
+      - '\WINWORD.EXE'
+      - '\EXCEL.EXE'
+      - '\OUTLOOK.EXE'
+      - '\POWERPNT.EXE'
+      - '\MSPUB.EXE'
+      - '\MSACCESS.EXE'
+      - '\ONENOTE.EXE'
+  selection_child:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cmd.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\wmic.exe'
+      - '\certutil.exe'
+      - '\regsvr32.exe'
+      - '\rundll32.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Highly customised Office add-ins or VBA macros used for legitimate automation
+level: high

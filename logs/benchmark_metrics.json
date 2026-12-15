@@ -1,0 +1,22 @@
+{
+  "n_benign": 200,
+  "n_attack": 40,
+  "tp": 37,
+  "fp": 5,
+  "tn": 195,
+  "fn": 3,
+  "recall": 0.925,
+  "precision": 0.881,
+  "f1": 0.9024,
+  "accuracy": 0.9667,
+  "fpr": 0.025,
+  "avg_latency_ms": 0.834,
+  "p95_latency_ms": 1.194,
+  "mean_benign_score": 10.97,
+  "mean_attack_score": 78.79,
+  "targets_met": {
+    "recall_ge_92pct": true,
+    "fpr_le_3pct": true,
+    "avg_latency_le_15ms": true
+  }
+}
