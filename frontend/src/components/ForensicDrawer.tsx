@@ -10,6 +10,7 @@ import {
   Cell,
 } from "recharts";
 import type { AlertRow } from "../types";
+import { apiFetch } from "../session";
 
 interface ForensicDrawerProps {
   alert: AlertRow | null;
@@ -42,7 +43,7 @@ export const ForensicDrawer: React.FC<ForensicDrawerProps> = ({
   const sendFeedback = async (label: "malicious" | "benign") => {
     setSubmittingFeedback(true);
     try {
-      const resp = await fetch("/api/v1/feedback", {
+      const resp = await apiFetch("/api/v1/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

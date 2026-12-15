@@ -10,6 +10,7 @@ import {
   Cell,
 } from "recharts";
 import type { MemoryClassifyResponse } from "../types";
+import { apiFetch } from "../session";
 
 interface MitreMemoryViewProps {
   mitreCounts: Record<string, number>;
@@ -44,7 +45,7 @@ export const MitreMemoryView: React.FC<MitreMemoryViewProps> = ({
 
   const loadAlStatus = async () => {
     try {
-      const r = await fetch("/api/v1/active-learning/status");
+      const r = await apiFetch("/api/v1/active-learning/status");
       if (r.ok) setAlStatus(await r.json());
     } catch {
       // ignore
@@ -58,7 +59,7 @@ export const MitreMemoryView: React.FC<MitreMemoryViewProps> = ({
   const triggerRetrain = async () => {
     setRetraining(true);
     try {
-      const r = await fetch("/api/v1/active-learning/retrain", { method: "POST" });
+      const r = await apiFetch("/api/v1/active-learning/retrain", { method: "POST" });
       if (r.ok) setAlStatus(await r.json());
     } finally {
       setRetraining(false);
@@ -69,7 +70,7 @@ export const MitreMemoryView: React.FC<MitreMemoryViewProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch("/api/v1/memory-classify", {
+      const resp = await apiFetch("/api/v1/memory-classify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),

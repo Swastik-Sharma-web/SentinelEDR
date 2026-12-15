@@ -208,3 +208,29 @@ def test_active_learning_feedback_and_retrain() -> None:
     assert r_retrain.status_code == 200
     assert r_retrain.json()["retrained"] is True
     assert r_retrain.json()["training_samples"] >= 1000
+
+
+def test_per_user_session_isolation() -> None:
+    client = TestClient(app)
+    h_a = {"X-Session-Id": "test-user-alpha-01"}
+    h_b = {"X-Session-Id": "test-user-beta-02"}
+
+    # Simulate an attack ONLY in User A's session
+    r_sim = client.post("/api/v1/simulate/ransomware_burst", headers=h_a)
+    assert r_sim.status_code == 200
+
+    # User A's KPIs should be higher than User B's fresh seeded KPIs
+    kpi_a = client.get("/api/v1/kpis", headers=h_a).json()["total_events"]
+    kpi_b = client.get("/api/v1/kpis", headers=h_b).json()["total_events"]
+    assert kpi_a > kpi_b
+
+    # Active learning feedback in User A must not appear in User B
+    client.post(
+        "/api/v1/feedback",
+        headers=h_a,
+        json={"alert_id": 1, "process_guid": "{SESS-A}", "label": "benign", "threat_score": 50.0},
+    )
+    al_a = client.get("/api/v1/active-learning/status", headers=h_a).json()
+    al_b = client.get("/api/v1/active-learning/status", headers=h_b).json()
+    assert al_a["total_feedback"] >= 1
+    assert al_b["total_feedback"] == 0

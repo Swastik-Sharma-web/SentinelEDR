@@ -28,6 +28,7 @@ import type {
 import { ForensicDrawer } from "./components/ForensicDrawer";
 import { AttackChainView } from "./components/AttackChainView";
 import { MitreMemoryView } from "./components/MitreMemoryView";
+import { apiFetch, getSessionId } from "./session";
 
 type ViewId = "overview" | "chains" | "mitre";
 
@@ -74,8 +75,8 @@ export const App: React.FC = () => {
   const refreshMitre = async () => {
     try {
       const [mResp, hResp] = await Promise.all([
-        fetch("/api/v1/mitre-coverage"),
-        fetch("/api/v1/health"),
+        apiFetch("/api/v1/mitre-coverage"),
+        apiFetch("/api/v1/health"),
       ]);
       if (mResp.ok) {
         const mJson = await mResp.json();
@@ -94,7 +95,7 @@ export const App: React.FC = () => {
     refreshMitre();
 
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
-    const wsUrl = `${proto}://${window.location.host}/ws/alerts`;
+    const wsUrl = `${proto}://${window.location.host}/ws/alerts?session_id=${encodeURIComponent(getSessionId())}`;
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
 

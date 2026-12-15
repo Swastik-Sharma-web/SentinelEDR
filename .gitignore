@@ -12,6 +12,7 @@ dataset.zip
 
 # Runtime SQLite databases & WAL/SHM sidecars
 data/*.db*
+data/sessions/
 
 # Trained binary model weights (keep or auto-train on startup)
 ml/models/**/*.joblib
