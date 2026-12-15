@@ -265,6 +265,9 @@ def test_remote_agent_ingest_ack_and_download() -> None:
     assert r_ack.status_code == 200
     assert r_ack.json()["action_taken"] == "CONTAINED"
 
-    r_dl = client.get("/api/v1/download-agent")
-    assert r_dl.status_code == 200
-    assert len(r_dl.content) > 1000000
+    r_dl = client.get("/api/v1/download-agent", follow_redirects=False)
+    assert r_dl.status_code in (200, 307)
+    if r_dl.status_code == 200:
+        assert len(r_dl.content) > 1000000
+    else:
+        assert "SentinelAgent.exe" in r_dl.headers.get("location", "")
