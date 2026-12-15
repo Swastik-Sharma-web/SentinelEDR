@@ -1,3 +1,13 @@
+---
+title: SentinelEDR
+emoji: 🛡️
+colorFrom: purple
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🛡️ SentinelEDR: Behavioral Process Integrity Guard & Real-Time Anomaly Engine
 
 **SentinelEDR** is a full-stack Endpoint Detection and Response (EDR) platform built in Python. Traditional signature-based antivirus fails against zero-day exploits, fileless malware, and Living-off-the-Land (LotL) binaries (`powershell.exe`, `certutil.exe`). SentinelEDR captures OS-level process, network, file, DNS, and thread-injection telemetry, evaluates it through a **3-Tier Detection Pipeline** (Sigma v2.1 rules + Dual-Pipeline ML + NetworkX Attack-Chain Correlation), explains alerts with **SHAP**, and provides a **4-Tab Dark-Mode SOC Command Center** with safe `DRY_RUN` containment.

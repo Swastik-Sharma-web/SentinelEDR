@@ -34,5 +34,9 @@ COPY data/ ./data/
 COPY main.py ./
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-EXPOSE 8000
-CMD ["sh", "-c", "uvicorn api.server:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Ensure non-root HF Spaces user can write SQLite WAL, logs, and auto-trained models
+RUN mkdir -p /app/data /app/logs /app/ml/models && \
+    chmod -R 777 /app/data /app/logs /app/ml
+
+EXPOSE 7860
+CMD ["sh", "-c", "uvicorn api.server:app --host 0.0.0.0 --port ${PORT:-7860}"]
