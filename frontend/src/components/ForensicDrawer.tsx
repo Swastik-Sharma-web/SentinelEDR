@@ -264,7 +264,7 @@ export const ForensicDrawer: React.FC<ForensicDrawerProps> = ({
                           fontSize: "12px",
                         }}
                       />
-                      <Bar dataKey="impact_pct" radius={[0, 4, 4, 0]}>
+                      <Bar dataKey="impact_pct" radius={[0, 4, 4, 0]} isAnimationActive={false}>
                         {shapData.map((_, idx) => (
                           <Cell key={idx} fill={idx === 0 ? "#8B5CF6" : idx === 1 ? "#A78BFA" : "#10B981"} />
                         ))}

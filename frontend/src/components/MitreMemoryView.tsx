@@ -197,7 +197,7 @@ export const MitreMemoryView: React.FC<MitreMemoryViewProps> = ({
                         fontSize: "12px",
                       }}
                     />
-                    <Bar dataKey="pct" radius={[4, 4, 0, 0]}>
+                    <Bar dataKey="pct" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                       {famData.map((d, i) => (
                         <Cell
                           key={i}

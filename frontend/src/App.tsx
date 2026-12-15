@@ -362,6 +362,7 @@ export const App: React.FC = () => {
                       strokeWidth={2}
                       fill="#7C3AED"
                       fillOpacity={0.14}
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
