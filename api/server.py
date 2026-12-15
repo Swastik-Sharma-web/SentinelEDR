@@ -80,6 +80,7 @@ _ACTIVE_LEARNER: Optional[ActiveLearner] = None
 _LAST_DETECTION_CACHE: Dict[str, Dict[str, Any]] = {}
 _STOP_BG = threading.Event()
 _BG_THREAD: Optional[threading.Thread] = None
+_EVENT_LOOP: Optional[asyncio.AbstractEventLoop] = None
 
 
 def _ensure_models_ready() -> None:
@@ -178,7 +179,7 @@ def _start_live_watcher(loop: asyncio.AbstractEventLoop) -> None:
             asyncio.run_coroutine_threadsafe(manager.broadcast(payload), loop)
 
 
-def _start_cloud_stream(loop: asyncio.AbstractEventLoop) -> None:
+def _start_cloud_stream(loop: Optional[asyncio.AbstractEventLoop] = None) -> None:
     """Autonomous real-telemetry streamer for deployed/cloud environments."""
     p = get_pipeline()
     gen = event_stream(n=None, attack_ratio=0.35)
@@ -189,15 +190,17 @@ def _start_cloud_stream(loop: asyncio.AbstractEventLoop) -> None:
         ev = next(gen)
         out = p.process_event(ev)
         _cache_detection(ev.process_guid, out.get("detection", {}))
-        payload = {
-            "type": "new_alert",
-            "scenario": "autonomous_stream",
-            "kpis": p.db.get_kpis(),
-            "alerts": _enrich_alerts(p, p.db.get_recent_alerts(limit=30)),
-            "events": p.db.get_recent_events(limit=60),
-            "chains": p.db.get_attack_chains(limit=15),
-        }
-        asyncio.run_coroutine_threadsafe(manager.broadcast(payload), loop)
+        target_loop = loop or _EVENT_LOOP
+        if target_loop is not None:
+            payload = {
+                "type": "new_alert",
+                "scenario": "autonomous_stream",
+                "kpis": p.db.get_kpis(),
+                "alerts": _enrich_alerts(p, p.db.get_recent_alerts(limit=30)),
+                "events": p.db.get_recent_events(limit=60),
+                "chains": p.db.get_attack_chains(limit=15),
+            }
+            asyncio.run_coroutine_threadsafe(manager.broadcast(payload), target_loop)
 
 
 @asynccontextmanager
@@ -282,6 +285,8 @@ class FeedbackRequest(BaseModel):
 
 @app.websocket("/ws/alerts")
 async def websocket_alerts(websocket: WebSocket) -> None:
+    global _EVENT_LOOP
+    _EVENT_LOOP = asyncio.get_running_loop()
     await manager.connect(websocket)
     try:
         p = get_pipeline()
