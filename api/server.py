@@ -83,15 +83,28 @@ _BG_THREAD: Optional[threading.Thread] = None
 
 
 def _ensure_models_ready() -> None:
-    """Auto-train Pipeline A & Pipeline B if running on a fresh container without cached weights."""
-    sysmon_meta = _PROJECT_ROOT / "ml" / "models" / "sysmon" / "meta.json"
-    if not sysmon_meta.exists():
+    """Auto-train Pipeline A & Pipeline B if binary weights (.joblib/.pt) are missing."""
+    sysmon_dir = _PROJECT_ROOT / "ml" / "models" / "sysmon"
+    sysmon_ready = (
+        (sysmon_dir / "meta.json").exists()
+        and (sysmon_dir / "scaler.joblib").exists()
+        and (sysmon_dir / "isolation_forest.joblib").exists()
+        and (sysmon_dir / "autoencoder.pt").exists()
+    )
+    if not sysmon_ready:
         from ml.train_sysmon_ensemble import train_sysmon_pipeline
 
         train_sysmon_pipeline(n_baseline=1000, epochs=40)
 
-    malmem_meta = _PROJECT_ROOT / "ml" / "models" / "malmem" / "meta.json"
-    if not malmem_meta.exists():
+    malmem_dir = _PROJECT_ROOT / "ml" / "models" / "malmem"
+    malmem_ready = (
+        (malmem_dir / "meta.json").exists()
+        and (malmem_dir / "scaler.joblib").exists()
+        and (malmem_dir / "xgb_binary.joblib").exists()
+        and (malmem_dir / "xgb_multiclass.joblib").exists()
+        and (malmem_dir / "autoencoder.pt").exists()
+    )
+    if not malmem_ready:
         from ml.train_malmem_classifier import train_malmem_pipeline
 
         train_malmem_pipeline(ae_epochs=20)
